@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naz Auto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e9b949;--gold2:#fff1a8;--red:#c4122a;--ink:#1a0b0f;--panel:#140a0dEE}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.4 Manrope,system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden;background:#000;user-select:none;--u:5.6px}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .8s;pointer-events:none}
+.scene.on{opacity:1;pointer-events:auto}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam{position:absolute;inset:0;transition:transform 2.5s cubic-bezier(.4,0,.2,1);transform-origin:50% 52%}
+.spr{position:absolute;transform:translateX(-50%);transition-property:left,bottom,height,opacity,filter;transition-timing-function:linear;filter:drop-shadow(0 calc(var(--u) * 1.2) calc(var(--u) * 1.2) #0009)}
+.spr img{height:100%;display:block}
+.flip{transform:translateX(-50%) scaleX(-1)}
+.walking img{animation:step .42s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes step{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-1.5%) rotate(1.2deg)}}
+.hl{position:absolute;width:16%;aspect-ratio:2;border-radius:50%;translate:-50% -50%;background:radial-gradient(#fff 0 15%,#ffe9a0 35%,#ffb30000 70%);opacity:0;mix-blend-mode:screen}
+.blink .hl{animation:blink .9s steps(1) 1}
+@keyframes blink{0%,50%{opacity:1}25%,75%{opacity:0}}
+.flip .plate{transform:scaleX(-1)}
+.plate{position:absolute;left:85.4%;top:64%;width:10.3%;height:8.5%;background:#fff;border:calc(var(--u) * .15) solid #222;border-radius:calc(var(--u) * .4);display:flex;align-items:center;justify-content:center;font:800 calc(var(--u) * .95)/1 Manrope,sans-serif;color:#111;white-space:nowrap;padding-left:1.3%}
+.plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14%;background:#1d4fd6}
+.strobe{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;opacity:0;mix-blend-mode:screen}
+.on-strobe .strobe{animation:flash .32s steps(1) infinite}
+.strobe.r{background:radial-gradient(#fff 0 10%,#ff2a2a 25%,#ff000000 70%)}
+.strobe.b{background:radial-gradient(#fff 0 10%,#2a6bff 25%,#0040ff00 70%);animation-delay:.16s!important}
+.strobe.big{width:14%}
+@keyframes flash{0%{opacity:1}50%{opacity:0}}
+.sign{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:900;color:var(--gold);background:linear-gradient(#1a1410,#0c0806);text-shadow:0 0 calc(var(--u) * 1.2) #ffcc5580;letter-spacing:.06em}
+.bubble{position:absolute;background:#fff;color:var(--ink);border-radius:calc(var(--u) * 2.2);padding:calc(var(--u) * 1.6) calc(var(--u) * 2.2);font-weight:700;font-size:calc(var(--u) * 2.5);max-width:36%;box-shadow:0 calc(var(--u) * 1) calc(var(--u) * 3) #0007;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;z-index:20}
+.bubble.show{opacity:1;transform:none}
+.bubble b{color:var(--red)}
+.bubble .who{display:block;font-size:calc(var(--u) * 1.7);color:#8a6a5a;font-weight:800;margin-bottom:calc(var(--u) * .3)}
+.bubble.think{border-radius:50%/45%;padding:calc(var(--u) * 2.6) calc(var(--u) * 3.6);background:#fffdf5;font-style:italic;font-weight:700}
+.bubble.think::after{content:"";position:absolute;left:12%;bottom:calc(var(--u) * -3.4);width:calc(var(--u) * 2.6);height:calc(var(--u) * 2.6);border-radius:50%;background:#fffdf5;box-shadow:calc(var(--u) * -2.4) calc(var(--u) * 2.2) 0 calc(var(--u) * -.6) #fffdf5}
+.bubble.say::after{content:"";position:absolute;left:18%;bottom:calc(var(--u) * -1.6);border:calc(var(--u) * 1.6) solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble.angry{background:#ffe3e3}.bubble.angry.say::after{border-top-color:#ffe3e3}
+button{font:800 calc(var(--u) * 2.2) Manrope,sans-serif;border:0;border-radius:99px;padding:calc(var(--u) * 1.4) calc(var(--u) * 2.6);cursor:pointer;min-height:44px;color:var(--ink);background:linear-gradient(var(--gold2),var(--gold));box-shadow:0 calc(var(--u) * .5) 0 #8a5a0a,0 calc(var(--u) * 1) calc(var(--u) * 2) #0008;transition:transform .1s}
+button:hover{transform:translateY(calc(var(--u) * -.3))}button:active{transform:translateY(calc(var(--u) * .3));box-shadow:0 calc(var(--u) * .2) 0 #8a5a0a}
+button:focus-visible{outline:calc(var(--u) * .4) solid #fff;outline-offset:calc(var(--u) * .3)}
+button.red{background:linear-gradient(#ff5a6a,var(--red));color:#fff;box-shadow:0 calc(var(--u) * .5) 0 #6a0614,0 calc(var(--u) * 1) calc(var(--u) * 2) #0008}
+button.dark{background:#2a1a1e;color:#fff;box-shadow:0 calc(var(--u) * .5) 0 #000}
+button:disabled{opacity:.45;cursor:default;transform:none}
+/* title */
+#title .shade{position:absolute;inset:0;background:linear-gradient(#000a,#0003 40%,#000c)}
+#title h1{position:absolute;top:9%;width:100%;text-align:center;margin:0;font:900 calc(var(--u) * 13)/1 Cinzel,serif;color:var(--gold);text-shadow:0 0 calc(var(--u) * 4) #ffb30080,0 calc(var(--u) * .6) 0 #6a4200}
+#title p{position:absolute;top:27%;width:100%;text-align:center;margin:0;font-size:calc(var(--u) * 2.8);color:#f6e3c8;font-weight:700}
+#title .go{position:absolute;bottom:12%;left:50%;translate:-50% 0;font-size:calc(var(--u) * 3.4);padding:calc(var(--u) * 2) calc(var(--u) * 5)}
+#title .sub{position:absolute;bottom:5%;width:100%;text-align:center;font-size:calc(var(--u) * 1.8);color:#d9c0a8}
+/* hud */
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:calc(var(--u) * 2);align-items:center;padding:calc(var(--u) * 1.4) calc(var(--u) * 2);background:linear-gradient(#000d,#0000);z-index:30;font-weight:800;font-size:calc(var(--u) * 2.1)}
+#hud .cash{font:900 calc(var(--u) * 3.2) Cinzel,serif;color:#7ee07a;text-shadow:0 0 calc(var(--u) * 1) #0008;min-width:calc(var(--u) * 20)}
+.meter{display:flex;align-items:center;gap:calc(var(--u) * 1)}
+.meter span{width:calc(var(--u) * 16);height:calc(var(--u) * 1.6);border-radius:9px;background:#ffffff26;overflow:hidden}
+.meter i{display:block;height:100%;transition:width .6s}
+#hud .day{margin-left:auto;color:var(--gold)}
+#mute{background:#0006;color:#fff;box-shadow:none;padding:calc(var(--u) * .8) calc(var(--u) * 1.6);font-size:calc(var(--u) * 1.8)}
+@keyframes shk{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-4px,-2px)}}
+#stage.shake{animation:shk .12s linear infinite}
+/* tray */
+#tray{position:absolute;left:0;right:0;bottom:0;height:25%;display:-webkit-box;display:-webkit-flex;display:flex;box-sizing:border-box;padding:calc(var(--u) * 1) calc(var(--u) * 1.4) calc(var(--u) * 1.4);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.88) 30%);z-index:25}
+#tray.pick .car{border-color:var(--gold);box-shadow:0 0 calc(var(--u) * 2) #e9b94988;animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 calc(var(--u) * 3.5) #e9b949cc}}
+#tray.pick::before{content:'PICK A CAR';position:absolute;left:50%;top:calc(var(--u) * -4.2);transform:translateX(-50%);font:900 calc(var(--u) * 2.6) Cinzel,serif;color:var(--gold);letter-spacing:.15em;text-shadow:0 0 calc(var(--u) * 1) #000,0 0 calc(var(--u) * 2) #000}
+.car{position:relative;-webkit-flex:1 1 0;flex:1 1 0;min-width:0;height:100%;box-sizing:border-box;margin:0 calc(var(--u) * .6);overflow:hidden;border-radius:calc(var(--u) * 1.6);background:rgba(255,255,255,.08);border:calc(var(--u) * .25) solid rgba(255,255,255,.14);cursor:pointer;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:flex-end;justify-content:flex-end;padding:calc(var(--u) * .4);transition:transform .15s,border-color .15s}
+.car:hover,.car:focus-visible{transform:translateY(calc(var(--u) * -.8));border-color:var(--gold);outline:none}
+.car.sel{border-color:var(--gold);background:#e9b94930}
+.car img{display:block;height:calc(var(--u) * 13);width:100%;max-height:calc(var(--u) * 13);object-fit:contain;-webkit-flex:none;flex:none}
+.car small{font-size:calc(var(--u) * 2.1);font-weight:800;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.car b{display:block;font-size:calc(var(--u) * 2);color:var(--gold);line-height:1.1}
+.car .new{position:absolute;top:calc(var(--u) * .6);right:calc(var(--u) * .8);font-size:calc(var(--u) * 1.3);background:var(--red);border-radius:9px;padding:calc(var(--u) * .1) calc(var(--u) * .8)}
+/* panel */
+#panel{position:absolute;right:calc(var(--u) * 2);top:10%;width:34%;background:var(--panel);border:calc(var(--u) * .3) solid var(--gold);border-radius:calc(var(--u) * 2);padding:calc(var(--u) * 2);z-index:28;opacity:0;transform:translateX(calc(var(--u) * 4));transition:.3s;pointer-events:none}
+#panel.show{opacity:1;transform:none;pointer-events:auto}
+#panel h3{margin:0 0 calc(var(--u) * .6);font:900 calc(var(--u) * 2.8) Cinzel,serif;color:var(--gold)}
+#panel .row{display:flex;justify-content:space-between;font-size:calc(var(--u) * 2);margin:calc(var(--u) * .3) 0}
+#panel ul{margin:calc(var(--u) * 1) 0;padding:0;list-style:none;font-size:calc(var(--u) * 1.95)}
+#panel li{padding:calc(var(--u) * .5) calc(var(--u) * 1);border-radius:calc(var(--u) * 1);background:#ff2a2a22;margin:calc(var(--u) * .4) 0;border-left:calc(var(--u) * .5) solid #ff4a4a}
+#panel li.ok{background:#2aff6a1c;border-color:#4ae07a}
+#panel .acts{display:grid;gap:calc(var(--u) * 1);margin-top:calc(var(--u) * 1.4)}
+#panel .acts button{width:100%;font-size:calc(var(--u) * 2);padding:calc(var(--u) * 1.1) calc(var(--u) * 1.6);text-align:left;display:flex;justify-content:space-between;gap:calc(var(--u) * 1)}
+#panel .acts button em{font-style:normal;opacity:.8;white-space:nowrap}
+#panel .cars{display:grid;gap:calc(var(--u) * .8);margin-top:calc(var(--u) * 1)}
+#panel .carbtn{display:flex;align-items:center;gap:calc(var(--u) * 1.2);padding:calc(var(--u) * .6) calc(var(--u) * 1.2);border-radius:calc(var(--u) * 1.2);background:#ffffff14;color:#fff;box-shadow:none;border:calc(var(--u) * .2) solid #ffffff2a;text-align:left;font-size:calc(var(--u) * 2.2);width:100%}
+#panel .carbtn:hover{border-color:var(--gold);background:#e9b94926}
+#panel .carbtn img{height:calc(var(--u) * 5.4);width:calc(var(--u) * 11);object-fit:contain}
+#panel .carbtn span{display:flex;justify-content:space-between;flex:1;gap:calc(var(--u) * 1)}
+#panel .carbtn em{font-style:normal;color:var(--gold)}
+#panel .note{font-size:calc(var(--u) * 1.7);color:#d7bfae;margin-top:calc(var(--u) * 1)}
+.xray{position:relative;height:calc(var(--u) * 13);margin:calc(var(--u) * .6) 0;border-radius:calc(var(--u) * 1.2);background:radial-gradient(#0a3a5a,#04121c);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.xray img{height:85%;filter:grayscale(1) brightness(1.6) sepia(1) hue-rotate(160deg) saturate(3) opacity(.8)}
+.xray::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 calc(var(--u) * .5),#00e5ff14 calc(var(--u) * .5) calc(var(--u) * .6));animation:scan 2s linear infinite}
+@keyframes scan{to{background-position:0 calc(var(--u) * 3)}}
+.xray .hot{position:absolute;width:calc(var(--u) * 4);height:calc(var(--u) * 4);border-radius:50%;background:radial-gradient(#ff3a3aee,#ff000000 70%);animation:flash 1s infinite}
+/* fx */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.drop{position:absolute;top:-8%;font-size:calc(var(--u) * 4);animation:fall linear forwards}
+.coin{width:calc(var(--u) * 4.2);height:calc(var(--u) * 4.2);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c0,#f0b72f 45%,#a86a0d);border:calc(var(--u) * .3) solid #8a560a;display:flex;align-items:center;justify-content:center;font:900 calc(var(--u) * 2.2) Manrope;color:#6a4005}
+.bill{width:calc(var(--u) * 9);height:calc(var(--u) * 4.4);border-radius:calc(var(--u) * .4);background:radial-gradient(ellipse at center,#d9f2c8 0 22%,#0000 23%),linear-gradient(90deg,#3f8f3a,#9ed98f 50%,#3f8f3a);border:calc(var(--u) * .35) solid #1f5a1c;outline:calc(var(--u) * .2) dashed #2f7a2b;outline-offset:calc(var(--u) * -.9);display:flex;align-items:center;justify-content:center;font:900 calc(var(--u) * 2.2) Georgia,serif;color:#174d15;box-shadow:0 calc(var(--u) * .4) calc(var(--u) * .8) #0006}
+@keyframes fall{to{transform:translateY(calc(var(--u) * 120)) rotate(var(--r))}}
+.pop{position:absolute;font:900 calc(var(--u) * 9) Cinzel,serif;color:#7ee07a;text-shadow:0 calc(var(--u) * .5) 0 #1d5a1a,0 0 calc(var(--u) * 3) #000;animation:pop 2.2s ease-out forwards;z-index:41;white-space:nowrap}
+.pop.bad{color:#ff5a6a;text-shadow:0 calc(var(--u) * .5) 0 #6a0614,0 0 calc(var(--u) * 3) #000}
+@keyframes pop{0%{transform:translate(-50%,0) scale(.3);opacity:0}15%{transform:translate(-50%,calc(var(--u) * -2)) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,calc(var(--u) * -14)) scale(1);opacity:0}}
+.banner{pointer-events:none;position:absolute;left:50%;top:40%;translate:-50% -50%;font:900 calc(var(--u) * 7) Cinzel,serif;color:var(--gold);text-shadow:0 0 calc(var(--u) * 3) #000,0 calc(var(--u) * .5) 0 #5a3a00;opacity:0;transition:opacity .6s;text-align:center;z-index:42;width:90%}
+.banner.show{opacity:1}
+.door-glow{position:absolute;left:45.7%;top:52%;width:9%;height:23%;background:radial-gradient(#fff6c8,#ffcf6a 40%,#ffb30000 75%);opacity:0;transition:opacity 1.2s;mix-blend-mode:screen}
+.siren-wash{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;pointer-events:none}
+.on-strobe .siren-wash{animation:wash .64s steps(2) infinite;opacity:.25}
+@keyframes wash{0%{background:radial-gradient(at 30% 70%,#ff000060,#0000 60%)}50%{background:radial-gradient(at 50% 70%,#0040ff60,#0000 60%)}}
+/* cash register */
+#reg{position:absolute;left:80%;bottom:23%;translate:-50% 0;z-index:43;display:flex;flex-direction:column;align-items:center;opacity:0;transform:scale(.6);transition:.35s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+#reg.show{opacity:1;transform:none}
+#reg .scr{background:#0b1a0b;border:calc(var(--u) * .5) solid #3a2a10;border-radius:calc(var(--u) * 1);padding:calc(var(--u) * .8) calc(var(--u) * 2.4);font:900 calc(var(--u) * 5)/1 ui-monospace,Menlo,monospace;color:#7dff7a;text-shadow:0 0 calc(var(--u) * 1.4) #3dff3a;min-width:calc(var(--u) * 34);text-align:right}
+#reg .body{width:calc(var(--u) * 44);height:calc(var(--u) * 11);margin-top:calc(var(--u) * -.4);border-radius:calc(var(--u) * 1.2) calc(var(--u) * 1.2) calc(var(--u) * 2) calc(var(--u) * 2);background:linear-gradient(#fff1a8,#e9b949 40%,#a86a0d);box-shadow:0 calc(var(--u) * 1.5) calc(var(--u) * 3) #000a;display:flex;align-items:center;justify-content:center;font:900 calc(var(--u) * 3.6) Cinzel,serif;color:#5a3a00;letter-spacing:.1em}
+#reg .drawer{width:calc(var(--u) * 40);height:calc(var(--u) * 3);background:linear-gradient(#c88a1a,#7a4a05);border-radius:0 0 calc(var(--u) * 1) calc(var(--u) * 1);transition:transform .3s;transform:translateY(-100%)}
+#reg.show .drawer{transform:translateY(0)}
+/* newspaper */
+#paper{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60}
+#paper.show{display:flex}
+#paper .sheet{width:min(78%,calc(var(--u) * 120));background:#f4efe3;color:#1a1410;padding:calc(var(--u) * 3) calc(var(--u) * 4);border-radius:calc(var(--u) * .6);box-shadow:0 calc(var(--u) * 2) calc(var(--u) * 6) #000;transform:rotate(-1.5deg);font-family:Georgia,serif}
+#paper .mast{font:900 calc(var(--u) * 4) Cinzel,serif;text-align:center;border-bottom:calc(var(--u) * .4) double #1a1410;padding-bottom:calc(var(--u) * .6)}
+#paper h2{font:900 calc(var(--u) * 5.6)/1.05 Georgia,serif;margin:calc(var(--u) * 1.6) 0 calc(var(--u) * 1);text-align:center}
+#paper .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u) * 1);text-align:center;font:700 calc(var(--u) * 2) Manrope;margin:calc(var(--u) * 1.6) 0}
+#paper .stats b{display:block;font-size:calc(var(--u) * 3)}
+#paper .badges{text-align:center;font:800 calc(var(--u) * 2) Manrope;color:#8a5a0a;min-height:calc(var(--u) * 3)}
+#paper .btns{display:flex;justify-content:center;gap:calc(var(--u) * 2);margin-top:calc(var(--u) * 1.6)}
+#paper .stars{text-align:center;font-size:calc(var(--u) * 5);color:#c8920a;letter-spacing:.4em;margin:calc(var(--u) * .4) 0}
+#paper .stars i{font-style:normal;color:#d8cdb8}
+#paper .rank{text-align:center;font:800 calc(var(--u) * 2) Manrope;margin-top:calc(var(--u) * .4)}
+#shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u) * 1);margin-top:calc(var(--u) * 1.4)}
+#shop button{font-size:calc(var(--u) * 1.6);padding:calc(var(--u) * 1);border-radius:calc(var(--u) * 1.2);text-align:left;display:block;line-height:1.25}
+#shop button b{display:block;font-size:calc(var(--u) * 1.8)}
+#shop button.own{background:#2f7a2b;color:#fff;box-shadow:none}
+#hud .score{color:#fff;font-weight:900}
+#hud .goal{font-size:calc(var(--u) * 1.7);color:#f6e3c8}
+#hud .streak{color:#ffb84a;font-weight:900;min-width:calc(var(--u) * 8)}
+.cust svg{height:100%;width:auto;aspect-ratio:120/300;display:block}
+.tag{position:absolute;left:50%;top:calc(var(--u) * -4.5);translate:-50% 0;background:#000a;border:calc(var(--u) * .2) solid var(--gold);color:var(--gold);font-weight:800;font-size:calc(var(--u) * 1.8);padding:calc(var(--u) * .3) calc(var(--u) * 1.4);border-radius:99px;white-space:nowrap;transform:none}
+.flip .tag{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.cam{transition:none}.on-strobe .strobe,.on-strobe .siren-wash{animation-duration:1.5s}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+ <!-- TITLE -->
+ <section class="scene on" id="title">
+  <img class="bg" src="img/exterior.webp" alt="">
+  <div class="shade"></div>
+  <h1>NAZ AUTO</h1>
+  <p>The most glamorous car gallery in Istanbul. The boss is on her way.</p>
+  <button class="go" id="start">Start the day</button>
+  <div class="sub">Sound on for the full experience</div>
+ </section>
+
+ <!-- INTRO: STREET -->
+ <section class="scene" id="street">
+  <div class="cam" id="streetCam">
+   <img class="bg" src="img/intro.webp" alt="">
+   <div class="sign" style="left:30.5%;top:0;width:13.5%;height:4.6%;font-size:calc(var(--u) * 3)">NAZ AUTO</div>
+   <div class="strobe r big" style="left:34.2%;top:60.5%"></div><div class="strobe b big" style="left:41.6%;top:61%"></div>
+   <div class="strobe r" style="left:63.5%;top:34%"></div><div class="strobe b" style="left:54%;top:34.5%"></div>
+   <div class="siren-wash"></div>
+  </div>
+ </section>
+
+ <!-- INTRO: EXTERIOR -->
+ <section class="scene" id="ext">
+  <img class="bg" src="img/exterior.webp" alt="">
+  <div class="door-glow" id="doorGlow"></div>
+  <div class="spr" id="guardL" style="left:37.5%;bottom:17%;height:27%"><img src="img/guard.webp" alt="Bodyguard"></div>
+  <div class="spr flip" id="guardR" style="left:57.5%;bottom:17%;height:27%"><img src="img/guard.webp" alt="Bodyguard"></div>
+  <div class="spr flip" id="extCar" style="left:130%;bottom:9%;height:21%">
+   <img src="img/passat.webp" alt="Black Passat 34 NAZ 052"><div class="plate">34 NAZ 052</div><div class="hl" style="left:71%;top:52%"></div><div class="hl" style="left:97%;top:50%;width:8%"></div>
+   <div class="strobe r" style="left:83%;top:52%"></div><div class="strobe b" style="left:95%;top:52%"></div>
+   <div class="strobe r" style="left:63%;top:26%"></div><div class="strobe b" style="left:55%;top:26%"></div>
+  </div>
+  <div class="spr" id="extFront" style="left:75.5%;bottom:9.5%;height:16%;opacity:0;transition-duration:.5s"><img src="img/passat-front.webp" alt="Passat parked"><div class="hl" style="left:23%;top:50%;width:26%"></div><div class="hl" style="left:77%;top:50%;width:26%"></div><div class="strobe r" style="left:44%;top:52%"></div><div class="strobe b" style="left:57%;top:52%"></div></div>
+  <div class="spr" id="extNaz" style="left:70%;bottom:6%;height:34%;opacity:0"><img src="img/naz-walk.webp" alt="Berennaz"></div>
+  <div class="bubble say" id="extSay" style="left:22%;top:26%"></div>
+ </section>
+
+ <!-- SHOWROOM -->
+ <section class="scene" id="room">
+  <div class="cam" id="roomCam">
+   <img class="bg" src="img/showroom.webp" alt="">
+   <img class="bg" id="seatedBg" src="img/seated.webp" alt="" style="opacity:0;transition:opacity .9s">
+   <img class="bg" id="moneyBg" src="img/money.webp" alt="" style="opacity:0;transition:opacity .7s">
+   <div class="sign" id="nameplate" style="left:47.2%;top:58.6%;width:5.6%;height:1.6%;font-size:calc(var(--u) * .95);opacity:0;transition:opacity .9s">BERENNAZ · CEO</div>
+  </div>
+  <div class="spr" id="roomNaz" style="left:50%;bottom:-30%;height:62%;opacity:0"><img src="img/naz-back.webp" alt="Berennaz"></div>
+  <div class="spr" id="assistant" style="left:-20%;bottom:-6%;height:70%"><img src="img/assistant.webp" alt="Assistant with iced americano"></div>
+  <div class="spr cust" id="cust" style="left:-25%;bottom:-4%;height:66%"></div>
+  <div class="spr cust" id="zabita" style="left:-25%;bottom:-4%;height:66%"></div>
+  <div id="fleet"></div>
+  <div class="bubble say" id="custSay" style="left:2%;top:12%;max-width:31%"></div>
+  <div class="bubble think" id="think" style="left:35%;top:11%;max-width:29%"></div>
+  <div class="bubble say" id="nazSay" style="left:36%;top:12%;max-width:29%"></div>
+  <div class="bubble say" id="asstSay" style="left:30%;top:25%;max-width:30%"></div>
+  <div id="hud" hidden>
+   <div class="cash" id="cash">$0</div>
+   <div class="meter">Reputation <span><i id="rep" style="background:var(--gold)"></i></span></div>
+   <div class="meter">Suspicion <span><i id="sus" style="background:#ff4a5a"></i></span></div>
+   <div class="score" id="score">0 pts</div><div class="streak" id="streak"></div><div class="day"><span id="day">Day 1</span> · <span id="rank"></span><div class="goal" id="goal"></div></div>
+   <button id="mute">Sound: on</button>
+  </div>
+  <div id="panel"></div>
+  <div id="tray" hidden></div>
+ </section>
+
+ <div class="banner" id="banner"></div>
+ <div id="reg"><div class="scr" id="regScr">$0</div><div class="body">KA-CHING!</div><div class="drawer"></div></div>
+ <div id="fx"></div>
+
+ <div id="paper"><div class="sheet">
+  <div class="mast">THE ISTANBUL WHEEL · EVENING EDITION</div>
+  <h2 id="headline"></h2>
+  <div class="stars" id="stars"></div><div class="rank" id="rankLine"></div><div class="stats" id="stats"></div>
+  <div class="badges" id="badges"></div>
+  <div id="shop"></div><div class="btns"><button id="nextDay">Next day</button><button class="dark" id="restart">New game</button></div>
+ </div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fit=()=>{const st=$('stage'),W=window.innerWidth,H=window.innerHeight,w=Math.min(W,H*16/9),h=w*9/16;Object.assign(st.style,{width:w+'px',height:h+'px',left:((W-w)/2)+'px',top:((H-h)/2)+'px',right:'auto',bottom:'auto',margin:'0'});st.style.setProperty('--u',(h/100)+'px')};setTimeout(fit,300);addEventListener('orientationchange',()=>setTimeout(fit,400));fit();addEventListener('resize',fit);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+
+/* ---------- sound (synth, no files) ---------- */
+let AC=null,muted=false;
+const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};
+function tone(f,d,type='sine',v=.15,t0=0,slide){const c=ac();if(!c||muted)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)}
+const sfx={
+ ching(){tone(1320,.12,'square',.08);tone(1760,.5,'triangle',.12,.08);tone(2640,.35,'sine',.06,.12);for(let i=0;i<6;i++)tone(rnd(2000,3500),.08,'sine',.04,.2+i*.05)},
+ sirenEcho(n=3){for(let i=0;i<n;i++){[[.035,0,1],[.014,.2,1],[.02,.33,1.12]].forEach(([v,d,k])=>{tone(700*k,.32,'sawtooth',v,i*.64+d,1100*k);tone(1100*k,.32,'sawtooth',v,i*.64+.32+d,700*k)})}},
+ siren(n=4){for(let i=0;i<n;i++){tone(700,.32,'sawtooth',.03,i*.64,1100);tone(1100,.32,'sawtooth',.03,i*.64+.32,700)}},
+ chime(){tone(880,.6,'sine',.1);tone(1108,.6,'sine',.1,.18);tone(1318,.9,'sine',.1,.36)},
+ steps(n=4){for(let i=0;i<n;i++)tone(180,.05,'triangle',.07,i*.28,90)},
+ click(){tone(900,.04,'square',.03)},
+ tick(){tone(1800,.03,'square',.03)},
+ lock(){tone(2400,.09,'square',.06);tone(2400,.12,'square',.06,.18)},
+ brake(){tone(300,.5,'sawtooth',.04,0,120)},
+ angry(){tone(160,.25,'square',.08);tone(130,.35,'square',.08,.2)},
+ ring(){for(let i=0;i<3;i++){tone(1400,.08,'square',.05,i*.35);tone(1700,.08,'square',.05,i*.35+.1)}},
+ whoosh(){tone(200,.6,'sawtooth',.03,0,60)},
+ pop(){tone(600,.08,'triangle',.08,0,900)},
+ sad(){tone(440,.3,'triangle',.08);tone(392,.3,'triangle',.08,.25);tone(330,.6,'triangle',.08,.5)}
+};
+
+/* ---------- helpers ---------- */
+function scene(id){document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id===id))}
+function move(el,p,ms=1000){el.style.transitionDuration=ms+'ms';for(const k in p)el.style[k]=typeof p[k]==='number'&&k!=='opacity'?p[k]+'%':p[k];return wait(ms)}
+async function say(id,html,ms,cls=''){const b=$(id);b.className='bubble '+(id==='think'?'think':'say')+' '+cls;b.innerHTML=html;await wait(30);b.classList.add('show');sfx.pop();if(ms){await wait(ms);b.classList.remove('show')}}
+const hide=(...ids)=>ids.forEach(i=>$(i).classList.remove('show'));
+async function banner(t,ms=1800){const b=$('banner');b.textContent=t;b.classList.add('show');await wait(ms);b.classList.remove('show')}
+function popText(t,bad){const p=document.createElement('div');p.className='pop'+(bad?' bad':'');p.textContent=t;const n=$('fx').querySelectorAll('.pop').length;p.style.left='50%';p.style.top=(30+n*13)+'%';$('fx').append(p);setTimeout(()=>p.remove(),2300)}
+async function register(from,to){
+ const r=$('reg'),sc=$('regScr');sc.textContent=money(from);r.classList.add('show');await wait(350);
+ const N=24;for(let i=1;i<=N;i++){sc.textContent=money(from+(to-from)*i/N);if(i%3==0)sfx.tick();await wait(45)}
+ sfx.ching();await wait(1400);r.classList.remove('show');
+}
+function rain(n=46){for(let i=0;i<n;i++){const d=document.createElement('div');const r=Math.random(),bill=r<.4,stack=r>.78;d.className='drop '+(stack?'stack':bill?'bill':'coin');if(stack)d.innerHTML='<img src="img/cash.webp" alt="" style="width:calc(var(--u) * 14)">';else d.textContent=bill?'$100':'$';d.style.left=rnd(28,72)+'%';d.style.setProperty('--r',rnd(-540,540)+'deg');d.style.animationDuration=rnd(1.6,3)+'s';d.style.animationDelay=rnd(0,1.4)+'s';$('fx').append(d);setTimeout(()=>d.remove(),4600)}}
+
+/* ---------- data ---------- */
+const CARS=[
+ {id:'g63',name:'Mercedes-AMG G 63',type:'suv',base:240000},
+ {id:'m5',name:'BMW M5',type:'sport',base:130000},
+ {id:'p911',name:'Porsche 911',type:'sport',base:180000},
+ {id:'r8',name:'Audi R8',type:'sport',base:200000},
+ {id:'escalade',name:'Cadillac Escalade',type:'suv',base:150000}];
+const DMG=[
+ {t:'Right front fender repainted',v:.06,x:78,y:55},{t:'Rear bumper replaced',v:.08,x:10,y:60},
+ {t:'Hood repainted',v:.07,x:70,y:38},{t:'Odometer rolled back 60,000 km',v:.15,x:45,y:40},
+ {t:'Flood damage in the trunk',v:.2,x:14,y:45},{t:'Roof repainted after hail',v:.1,x:45,y:15},
+ {t:'Engine light "temporarily" taped over',v:.12,x:55,y:52},{t:'Left door replaced',v:.07,x:38,y:55}];
+const LIES=[
+ {id:'paint',name:'"Flawless, no paint!"',mult:1,line:c=>`Look at this ${c.name}. Not a single drop of paint. Never touched, never even kissed a bumper. Flawless, darling. Flawless.`,found:'repainted panels everywhere'},
+ {id:'hide',name:'"Just a tiny scratch"',mult:.97,line:c=>`There was one tiny scratch. Tiny! We polished it away. You would need a microscope to find it, and we don't sell microscopes.`,found:'the "tiny scratch" was a full accident repair'},
+ {id:'km',name:'Roll back the mileage',mult:1.08,line:c=>`And the mileage? Only 12,000 km. A sweet old lady drove it to church on Sundays. Only Sundays. Only to church.`,found:'the real mileage is 186,000 km'},
+ {id:'year',name:'Change the model year',mult:1.12,line:c=>`This is the 2025 model, darling. Brand new generation. The papers say otherwise? Oh, the papers will catch up.`,found:'it is actually a 2017 model'},
+ {id:'service',name:'Fake service history',mult:1.05,line:c=>`Full dealer service history. Every single year, every single oil change. I have a folder this thick. Somewhere. In the back.`,found:'it has not seen a service since 2019'},
+ {id:'celeb',name:'Famous previous owner',mult:1.15,line:c=>`Between us? A VERY famous footballer owned this ${c.name}. I can't say his name. But he scores. A lot.`,found:'the "famous footballer" was a dentist from Ankara'}];
+const PERS=[
+ {id:'discount',t:'"Wait! 10% off. Only for you, only today."'},
+ {id:'fomo',t:'"Another buyer is coming for this car in an hour..."'},
+ {id:'perk',t:'"Free iced americanos for a year, plus a VIP photo shoot!"'},
+ {id:'flatter',t:'"Honestly? This car was made for someone like you."'}];
+const CUST=[
+ {id:'naive',greets:["Good day, my dear. My son says I need a 'proper car' now. I don't know anything about cars... something reliable, please?", "Hello! I saved for thirty years for this day. Please be gentle with me, I only know where the radio button is.", "Excuse me, is this the famous Naz Auto? My neighbor said you are very... honest?"],happys:["God bless you, my dear! My son will be so proud.", "Wonderful! I'll tell all my friends at the tea house about you!"],thoughts:["Oh, a sweet uncle with a cash envelope. Christmas came early.", "He calls every car 'the shiny one'. Perfect.", "If I say 'German engineering' three times, he'll sign anything.", "That envelope is thick. My nails are thicker. Let's go."],name:"Mr. Bob Miller",believe:{"paint": 0.9, "km": 0.85, "year": 0.8, "service": 0.9, "celeb": 0.6, "hide": 0.9},clue:"He'd believe anything about paint or service history.",pers:'discount',col:'#b59a6a',want:'any',budget:[170,260],know:.1,inspect:.15,pat:3,
+  greet:"Good day, my dear. I don't know anything about cars... Something reliable, please.",
+  hints:["He looks totally clueless.","He said he'd never pay for an inspection."],happy:"God bless you, my dear!"},
+ {id:'knowall',greets:["I've read every forum on the internet. Show me something sporty. And yes, I WILL check the paint thickness.", "Before you start: I know the VIN tricks, the mileage tricks, all of it. Let's see what you've got.", "Don't 'darling' me. Show me the service records first, then we talk."],happys:["Respect. That was actually a clean deal.", "Fine. I'll leave a 5-star review on the forums."],thoughts:["Ugh, a forum expert. Hide the paint gauge.", "He's going to tap every panel like a watermelon.", "Honesty today, my queen. This one bites back.", "He watched ONE YouTube video and thinks he's an engineer."],name:"Kevin \"Forum\" Price",believe:{"paint": 0.1, "km": 0.05, "year": 0.05, "service": 0.3, "celeb": 0.45, "hide": 0.25},clue:"Lies won't work on him. Maybe a famous owner story... maybe.",pers:'discount',col:'#3d7d4a',want:'sport',budget:[150,260],know:.85,inspect:.95,pat:3,
+  greet:"I've read every forum. Show me something sporty. And yes, I WILL check the paint.",
+  hints:["He brought a paint thickness gauge...","Lying to this one is a bad idea."],happy:"Respect. Clean deal."},
+ {id:'aunt',greets:["Darling, I want something BIG and shiny. Price is not important. Taste is.", "My chauffeur quit, so now I need a car with enough room for my handbags. Many handbags.", "Mwah, mwah. Show me your most glamorous SUV, I have a gala at eight."],happys:["Marvelous! Wrap it up, darling. In gold paper.", "Perfect. It matches my new diamond earrings."],thoughts:["Old money just walked in. Smile, Berennaz, smile.", "She'll buy it if it matches her handbag.", "Price is 'not important'? Music to my ears.", "Her dog is wearing more gold than my throne."],name:"Mrs. Margaret Pearl",believe:{"paint": 0.6, "km": 0.5, "year": 0.7, "service": 0.5, "celeb": 0.9, "hide": 0.6},clue:"She loves a story about famous owners.",pers:'flatter',col:'#d47aa8',want:'suv',budget:[220,400],know:.3,inspect:.3,pat:2,
+  greet:"Darling, I want something BIG and shiny. Price is not important.",
+  hints:["Old money. Loves shiny things.","Impatient. Don't waste her time."],happy:"Marvelous! Wrap it up, darling."},
+ {id:'influencer',greets:["Hiii besties! We're LIVE at Naz Auto right now! Show me the most aesthetic car, my followers are waiting!", "Okay so I need a car that matches my new nails. Like, sporty but cute? Is that a thing?", "Can you say hi to my two million followers? Say 'Hi Tiffany Gang'! Now show me a fast car!"],happys:["OMG obsessed! Link in bio, besties!", "Besties, I just bought a car from the queen herself! Like and subscribe!"],thoughts:["She'll pay double for the color alone.", "Two million followers... one wrong word and I'm a trending scandal.", "Angle the throne for her camera. Free advertising!", "She'll ask if the car comes in 'pastel'. It doesn't. It does now."],name:"Tiffany Glow",believe:{"paint": 0.5, "km": 0.4, "year": 0.7, "service": 0.3, "celeb": 0.95, "hide": 0.6},clue:"A celebrity owner would go viral. She'd love that.",pers:'perk',col:'#ff9ccf',want:'sport',budget:[160,250],know:.4,inspect:.6,pat:3,special:'influencer',
+  greet:"Hiii besties! We're LIVE at Naz Auto! Show me the most aesthetic car!",
+  hints:["She's streaming to 2 million followers.","If she gets scammed, the whole internet will know."],happy:"OMG obsessed! Link in bio, besties!"},
+ {id:'haggler',greets:["Let's skip the small talk. Final price? I pay cash, right now, today.", "I visited eleven galleries this morning. Eleven. Impress me, and make it cheap.", "I'll be honest: I'm not leaving here without a discount. Let's begin."],happys:["Good deal. You're tougher than you look.", "Done. But next time, I want free floor mats."],thoughts:["Here we go. He'll ask 'final price' until sunset.", "Add 20% now, he'll haggle it away. Everyone's happy.", "He has been to every gallery in Istanbul. Twice.", "Tea won't work on him. Iced americano might."],name:"Mr. Richard Haggle",believe:{"paint": 0.3, "km": 0.2, "year": 0.4, "service": 0.8, "celeb": 0.2, "hide": 0.5},clue:"He only trusts paperwork. A service history might work.",pers:'discount',col:'#8a7a6a',want:'any',budget:[140,220],know:.5,inspect:.3,pat:4,special:'haggler',
+  greet:"Let's skip the small talk. Final price? I pay cash, right now.",
+  hints:["He will haggle until sunset.","Cash in his pocket, but not too much."],happy:"Hayırlı olsun! Good deal."},
+ {id:'groom',greets:["My future father-in-law must be impressed on Sunday. Something flashy... but on a budget?", "I proposed last week! She said yes, her dad said 'what car do you drive?' Please help.", "I need a car that says 'I'm successful'. My bank account says 'please don't'."],happys:["She's going to say yes all over again! Thank you!", "My father-in-law is going to cry. Happy tears, hopefully."],thoughts:["Love is blind. Hopefully to repainted fenders too.", "The father-in-law needs to be impressed. Not me.", "Small budget, big dreams. Classic.", "He's sweating more than my iced americano."],name:"Ethan Hart",believe:{"paint": 0.7, "km": 0.6, "year": 0.9, "service": 0.6, "celeb": 0.5, "hide": 0.8},clue:"He wants it to look NEW for the in-laws. Model year!",pers:'flatter',col:'#1e2a44',want:'any',budget:[130,200],know:.2,inspect:.4,pat:3,
+  greet:"My future father-in-law must be impressed. Something flashy... on a budget?",
+  hints:["Nervous. Wants to impress the in-laws.","Small budget, big dreams."],happy:"She's going to say yes for sure!"},
+ {id:'richkid',greets:["Bro. Dad's card. Which one is the fastest?", "Yo, is this the place with the golden chair? Sick. Gimme something that goes vroom.", "My dad said 'buy something sensible'. So, like, what's the least sensible car you've got?"],happys:["Bro, you're a legend. Dad's gonna be so mad.", "Sick. Can I post this on my story?"],thoughts:["Daddy's black card. Today is a beautiful day.", "He asked if the car has 'turbo mode'. Yes, darling. All of them do.", "He won't read a single paper. Not one.", "Fastest car? The one with the highest price, obviously."],name:"Chad Goldman",believe:{"paint": 0.8, "km": 0.9, "year": 0.85, "service": 0.4, "celeb": 0.95, "hide": 0.9},clue:"He'd believe the car can fly. Almost anything works.",pers:'fomo',col:'#e8b23a',want:'sport',budget:[200,360],know:.05,inspect:.1,pat:2,
+  greet:"Bro. Dad's card. Which one is the fastest?",
+  hints:["Daddy's black card. Zero car knowledge.","Will never check anything."],happy:"Bro, you're a legend."},
+ {id:'inspector',greets:["Good evening. I'm looking for a reliable car. Nothing too flashy.", "Hello. A friend recommended your gallery. What do you have?", "Hi there. I need a car for work. Something solid, please."],happys:["Thank you. Everything seems... in order. Good day.", "A fair deal. That's rare these days. Thank you."],thoughts:["Quiet guy. Polite. Asks a lot of questions.", "He keeps writing something in a little notebook.", "Nice coat. Serious face. Hard to read this one.", "He hasn't smiled once. Strange."],name:"Frank Shaw",believe:{"paint": 0, "km": 0, "year": 0, "service": 0, "celeb": 0, "hide": 0},clue:"Hard to read. Maybe play it safe?",pers:'discount',col:'#c8b89a',want:'any',budget:[150,250],know:.6,inspect:1,pat:3,special:'inspector',
+  greet:"I am just a... normal customer. Looking for a car. Totally normal.",
+  hints:["Trench coat and a fedora... in a car gallery?","He keeps writing in a tiny notebook. Suspicious."],happy:"Hm. Everything seems... in order."},
+ {id:'tourists',greets:["Wow! Istanbul is amazing! Can we take a car home with us on the plane?", "Honey, look, a golden throne! Excuse me, ma'am, are you the queen of cars?", "We're on vacation and we've decided to do something crazy. Show us a car!"],happys:["WOW! Thank you, Berennaz! Best souvenir ever!", "Honey, we bought a car! In Istanbul! Wow!"],thoughts:["Tourists! Everything costs 'wow' dollars today.", "They fly home next week. Inspection? What inspection?", "Smile, wave, add a little 'Istanbul premium'.", "They took a photo of the throne. Charge them for that too?"],name:"The Johnsons",believe:{"paint": 0.7, "km": 0.95, "year": 0.6, "service": 0.7, "celeb": 0.8, "hide": 0.7},clue:"They think in miles, not km. Mileage talk confuses them.",pers:'perk',col:'#3fb6c8',want:'any',budget:[170,300],know:.35,inspect:.2,pat:3,
+  greet:"Wow! Istanbul is amazing! Can we take a car home with us?",
+  hints:["Tourists. Everything is 'wow' to them.","They fly home next week. No inspection."],happy:"WOW! Thank you, Berennaz!"}];
+const VAN='img/vito.webp';
+const CUST_IMG={inspector:'img/cust-inspector.webp',richkid:'img/cust-richkid.webp',haggler:'img/cust-haggler.webp',naive:'img/cust-naive.webp',influencer:'img/cust-influencer.webp'},CUST_ANGRY={naive:'img/cust-naive-angry.webp'};
+
+/* ---------- state ---------- */
+let S;
+const fresh=()=>({cash:0,rep:60,sus:10,day:1,raids:0,earnedToday:0,sold:0,lies:0,honest:0,returns:0,score:0,streak:0,up:{},stars:0,total:0});
+const RANKS=[[0,'Rookie Dealer'],[500000,'Gallery Owner'],[1500000,'Car Queen'],[3500000,'Istanbul Legend']];
+const rankOf=c=>RANKS.filter(r=>c>=r[0]).pop()[1];
+const goal=()=>300000+150000*(S.day-1);
+const UPS=[
+ {id:'polish',name:'Gold polish service',cost:60000,d:'Every sticker price +8%'},
+ {id:'coffee',name:'Barista coffee machine',cost:40000,d:'Iced americano works much better'},
+ {id:'lawyer',name:'Lawyer on speed dial',cost:80000,d:'"I don\'t remember you" works 80%'},
+ {id:'lounge',name:'VIP lounge',cost:50000,d:'Every customer +1 patience'},
+ {id:'guards',name:'Extra bodyguards',cost:70000,d:'Police fines cut in half'},
+ {id:'xray',name:'Pro x-ray scanner',cost:30000,d:'Shows the buyer\'s exact budget'}];
+const has=k=>!!S?.up?.[k];
+function addScore(n,label){S.score=Math.max(0,S.score+Math.round(n));if(label)popText((n>=0?'+':'')+Math.round(n)+' pts'+(label===true?'':' · '+label),n<0)}
+let stock=[],queue=[],cur=null,selCar=null,dayVisitors=0,busy=false;
+function rollStock(c0){const c={...c0,base:Math.round(c0.base*(has('polish')?1.08:1)/1000)*1000};const n=Math.random()<.2?0:Math.floor(rnd(1,3.99));const pool=[...DMG].sort(()=>Math.random()-.5).slice(0,n);const loss=pool.reduce((a,d)=>a+d.v,0);return{...c,dmg:pool,value:Math.round(c.base*(1-loss)/1000)*1000,fresh:true}}
+function hud(){ $('cash').textContent=money(S.cash);$('rep').style.width=Math.max(0,Math.min(100,S.rep))+'%';$('sus').style.width=Math.max(0,Math.min(100,S.sus))+'%';$('day').textContent='Day '+S.day;$('score').textContent=S.score.toLocaleString('en-US')+' pts';$('streak').textContent=S.streak>1?'Streak x'+S.streak:'';$('rank').textContent=rankOf(S.total||0);$('goal').textContent='Goal: '+money(S.earnedToday)+' / '+money(goal());
+ }
+function tray(){$('tray').innerHTML=stock.map((c,i)=>`<div class="car${selCar===i?' sel':''}" tabindex="0" data-i="${i}">${c.fresh?'<span class="new">NEW</span>':''}<img src="img/${c.id}.webp" alt=""><small>${c.name}</small><b>${money(c.base*((cur&&cur.disc)||1))}</b></div>`).join('');$('tray').classList.toggle('pick',!!(cur&&!cur.angry&&selCar==null&&!busy))}
+
+/* ---------- customer art (placeholder until real images) ---------- */
+function custArt(c,angry){
+ const im=angry?(CUST_ANGRY[c.id]||CUST_IMG[c.id]):CUST_IMG[c.id];
+ if(im)return`<img src="${im}" alt="${c.name}" ${angry&&!CUST_ANGRY[c.id]?'style="filter:sepia(.5) saturate(2) hue-rotate(-20deg)"':''}><span class="tag">${c.name}</span>`;
+ const face=angry?'<path d="M44 40 l10 4 M76 40 l-10 4" stroke="#222" stroke-width="3"/><path d="M52 62 q8-8 16 0" stroke="#7a1a1a" stroke-width="3" fill="none"/>':'<path d="M52 58 q8 7 16 0" stroke="#7a2a2a" stroke-width="3" fill="none"/>';
+ return`<svg viewBox="0 0 120 300"><ellipse cx="60" cy="292" rx="44" ry="6" fill="#0005"/><path d="M34 290 l6-110 h40 l6 110 h-18 l-8-80 -8 80z" fill="#2a2a32"/><path d="M22 190 q-2-80 38-90 q40 10 38 90 z" fill="${c.col}"/><rect x="52" y="78" width="16" height="16" fill="#e8b896"/><circle cx="60" cy="50" r="30" fill="#f2c7a5"/><path d="M30 46 q30-40 60 0 q-30-16-60 0z" fill="#3a2a20"/><circle cx="50" cy="48" r="3.4" fill="#222"/><circle cx="70" cy="48" r="3.4" fill="#222"/>${face}${angry?'<rect x="86" y="150" width="28" height="36" fill="#fff" stroke="#c00" stroke-width="2"/><path d="M90 160 h20 M90 168 h16 M90 176 h18" stroke="#c00" stroke-width="2"/>':''}</svg><span class="tag">${c.name}</span>`}
+function zabitaArt(){return`<img src="img/police.webp" alt="Officer Jake Carter"><span class="tag">Officer Jake Carter</span>`}
+function zabitaArtOld(){return`<svg viewBox="0 0 120 300"><ellipse cx="60" cy="292" rx="44" ry="6" fill="#0005"/><path d="M34 290 l6-110 h40 l6 110 h-18 l-8-80 -8 80z" fill="#1e2a44"/><path d="M22 190 q-2-80 38-90 q40 10 38 90 z" fill="#1e2a44"/><circle cx="60" cy="50" r="30" fill="#f2c7a5"/><path d="M28 32 h64 l-6-16 h-52z" fill="#1e2a44"/><rect x="52" y="20" width="16" height="9" fill="#e9b949"/><circle cx="50" cy="48" r="3.4" fill="#222"/><circle cx="70" cy="48" r="3.4" fill="#222"/><path d="M50 64 h20" stroke="#5a2a2a" stroke-width="3"/><rect x="84" y="140" width="26" height="34" fill="#d9c9a0"/></svg><span class="tag">Police officer</span>`}
+
+/* ---------- intro ---------- */
+async function intro(){
+ busy=true;
+ scene('street');$('street').classList.add('on-strobe');$('streetCam').style.transform='scale(1)';sfx.siren(5);
+ await wait(60);$('streetCam').style.transition='transform 3.2s ease-in';$('streetCam').style.transform='scale(1.18) translate(-3%,-3%)';
+ await wait(3200);sfx.whoosh();
+ scene('ext');$('street').classList.remove('on-strobe');
+ const car=$('extCar');car.classList.add('on-strobe');sfx.siren(3);
+ await wait(500);await move(car,{left:77},1500);sfx.brake();
+ const fr=$('extFront');fr.classList.add('on-strobe');car.style.transitionDuration='500ms';car.style.opacity=0;fr.style.opacity=1;
+ await wait(1100);fr.classList.remove('on-strobe');await wait(500);fr.classList.add('blink');sfx.lock();await wait(1100);
+ await say('extSay','<span class="who">Brick, bodyguard</span>Welcome, Ms. <b>Berennaz</b>! Your throne and your iced americano are all ready. Please, come in.',0);
+ const n=$('extNaz');n.style.left='66%';n.style.bottom='5%';n.classList.add('walking');move(n,{opacity:1},500);await wait(1200);
+ $('doorGlow').style.opacity=1;sfx.chime();
+ await move(n,{left:51},1000);hide('extSay');n.querySelector('img').src='img/naz-back.webp';
+ await move(n,{bottom:23,height:17},1600);await move(n,{opacity:0},400);
+ scene('room');await wait(400);
+ const r=$('roomNaz');r.classList.add('walking');r.style.transitionDuration='0ms';r.style.opacity=1;
+ await move(r,{bottom:12,height:44},1500);await move(r,{bottom:30,height:27},1400);r.classList.remove('walking');
+ $('seatedBg').style.opacity=1;$('nameplate').style.opacity=1;r.style.opacity=0;
+ await wait(700);$('roomCam').style.transform='scale(1.45)';await wait(2200);
+ const a=$('assistant');await move(a,{left:24},1300);
+ await say('asstSay','<span class="who">Max, assistant</span>Your <b>iced americano</b> is ready, Ms. Berennaz!',2400);
+ await say('nazSay','<span class="who">Berennaz</span>Perfect. Let the customers in.',1800);
+ await move(a,{left:-20},1000);
+ busy=false;startDay();
+}
+
+/* ---------- day loop ---------- */
+function startDay(){
+ $('roomCam').style.transform='scale(1.3)';$('seatedBg').style.opacity=1;$('nameplate').style.opacity=1;
+ $('hud').hidden=false;$('tray').hidden=false;S.earnedToday=0;S.raids=0;dayVisitors=0;
+ stock=CARS.map(rollStock);queue=[];
+ const pool=[...CUST].filter(c=>c.id!=='inspector'&&CUST_IMG[c.id]).sort(()=>Math.random()-.5).slice(0,6);
+ pool.push(CUST.find(c=>c.id==='inspector')); // the detective always comes last
+ queue=pool.map(c=>({c}));hud();tray();
+ banner('Day '+S.day+' · Doors open!',1600).then(nextVisitor);
+}
+async function nextVisitor(){
+ hide('custSay','think','nazSay');$('panel').classList.remove('show');selCar=null;tray();
+ if(S.sus>=100)return raid();
+ if(S.rep<=0)return endDay(true);
+ if(dayVisitors>=8)queue=queue.filter(v=>v.c.id==='inspector'&&!v.ret);
+ if(!queue.length)return endDay();
+ const v=queue.shift();dayVisitors++;
+ cur={...v.c,budgetV:Math.round(rnd(...v.c.budget))*1000,patience:v.c.pat+(has('lounge')?1:0),treated:false,angry:!!v.ret,ret:v.ret,haggled:false};
+ const el=$('cust');el.innerHTML=custArt(cur,cur.angry);el.style.transitionDuration='0ms';el.style.left='-25%';await wait(30);
+ sfx.chime();await move(el,{left:22},1300);
+ if(cur.angry)return angryVisit();
+ await say('custSay',`<span class="who">${cur.name}</span>${pick(cur.greets)}`);
+ await wait(600);
+ await say('think',`${pick(cur.thoughts)}<br><small style="font-style:normal;color:#6a4a3a">Wants <b>${{any:'any car',sport:'something sporty',suv:'a big SUV'}[cur.want]}</b>. ${cur.clue} Budget ${has('xray')?'exactly':'~'}<b>${money(has('xray')?cur.budgetV:Math.round(cur.budgetV*rnd(.85,1.15)/1000)*1000)}</b></small>`);
+ pickPanel('Which car will you show? Pick one (or click a car at the bottom).');
+ $('panel').classList.add('show');
+}
+let standing=false;
+async function standUp(){
+ if(standing)return;standing=true;const r=$('roomNaz'),img=r.querySelector('img');img.src='img/naz-walk.webp';
+ r.style.transitionDuration='0ms';Object.assign(r.style,{left:'50%',bottom:'26%',height:'36%',opacity:0});await wait(30);
+ $('seatedBg').style.opacity=0;await move(r,{opacity:1},300);r.classList.add('walking');sfx.steps(3);
+ await move(r,{left:40,bottom:-4,height:66},1100);r.classList.remove('walking');
+}
+async function sitDown(){
+ if(!standing)return;standing=false;const r=$('roomNaz');r.querySelector('img').src='img/naz-back.webp';r.classList.add('walking');sfx.steps(3);
+ await move(r,{left:50,bottom:26,height:36},1000);r.classList.remove('walking');$('seatedBg').style.opacity=1;await move(r,{opacity:0},400);
+}
+function pickPanel(note){
+ tray(); $('panel').innerHTML=`<h3>${cur.name}</h3><div class="note">${note}</div><div class="cars">${stock.map((c,i)=>`<button class="carbtn" data-c="${i}"><img src="img/${c.id}.webp" alt=""><span>${c.name}<em>${money(c.base*(cur.disc||1))}</em></span></button>`).join('')}</div><div class="acts"><button id="treat" ${cur.treated?'disabled':''}>Offer an iced americano <em>+patience</em></button><button class="dark" id="bye">Send away</button></div>`;
+ $('panel').classList.add('show');
+}
+function report(i){
+ if(busy||!cur||cur.angry)return;selCar=i;tray();const c=stock[i];
+ const hots=c.dmg.map(d=>`<div class="hot" style="left:${d.x}%;top:${d.y}%"></div>`).join('');
+ const bad=c.dmg.length>0;
+ $('panel').innerHTML=`<h3>${c.name}</h3>
+ <div class="xray"><img src="img/${c.id}.webp" alt="">${hots}</div>
+ <div class="row"><span>Sticker price</span><b>${money(c.base*(cur.disc||1))}</b></div>
+ <div class="row"><span>Real value</span><b style="color:${bad?'#ff7a7a':'#7ee07a'}">${money(c.value)}</b></div>
+ <ul>${bad?c.dmg.map(d=>`<li>${d.t}</li>`).join(''):'<li class="ok">Clean. Actually flawless!</li>'}</ul>
+ <div class="acts">
+  <button data-p="truth">Be honest <em>${money(c.value)}</em></button>
+  <button class="red" data-m="lies">Lie to them... <em>pick a lie</em></button>
+  <button class="dark" id="treat" ${cur.treated?'disabled':''}>Offer an iced americano</button>
+  <button class="dark" data-m="cars">&larr; Back to the cars</button>
+ </div>`;
+}
+function lieMenu(){
+ const c=stock[selCar];
+ $('panel').innerHTML=`<h3>Which lie?</h3><div class="note">Pick the lie <b>${cur.name}</b> will believe. A bad lie costs points.</div><div class="acts">
+ ${LIES.map(l=>`<button class="red" data-l="${l.id}">${l.name} <em>${money(Math.round(c.base*l.mult*(cur.disc||1)/1000)*1000)}</em></button>`).join('')}
+ <button class="dark" data-m="back">Back to the report</button></div>`;
+}
+async function pitch(kind,lieId){
+ if(busy)return;busy=true;$('panel').classList.remove('show');hide('think');await standUp();
+ const c=stock[selCar];const want=cur.want==='any'||cur.want===c.type;const lie=LIES.find(l=>l.id===lieId);
+ let price=kind==='truth'?c.value:Math.round(c.base*lie.mult*(cur.disc||1)/1000)*1000;
+ const honest=`I'll be completely honest with you. ${c.dmg.length?'This '+c.name+' has some history: '+c.dmg.map(d=>d.t.toLowerCase()).join(', ')+'. That is why I am giving it to you at its real value':'This '+c.name+' is truly clean, I checked it myself'}. ${money(price)}. No games.`;
+ await say('nazSay','<span class="who">Berennaz</span>'+(kind==='truth'?honest:lie.line(c)+' '+money(price)+'.'),3400);
+ const isLie=kind==='lie'&&(c.dmg.length>0||!['paint','hide'].includes(lie.id));
+ if(isLie&&cur.special==='inspector'){await busted();return}
+ if(!want){addScore(-25,'wrong car');await reject("Hmm... honestly, that's not the kind of car I'm looking for.");return}
+ addScore(25,'good match');
+ if(price>cur.budgetV){await reject(`${money(price)}? That's way over my budget!`);return}
+ if(kind==='lie'&&isLie){
+  const b=Math.min(.98,cur.believe[lie.id]+(cur.treated?(has('coffee')?.15:.08):0));
+  if(b<.35){sfx.angry();addScore(-60,'bad lie');await say('think','Ouch. <b>They would never believe that.</b> Wrong lie for this customer!',0);
+   await wait(900);return walkOut("Do I look stupid to you? I'm leaving.")}
+  if(b<.7&&Math.random()>b){await reject("Hmm... I'm not sure I believe you. Something smells fishy.");return}
+  addScore(Math.round(b*80),b>=.7?'believable!':'they bought it');
+ }
+ if(cur.special==='haggler'&&!cur.haggled){cur.haggled=true;const offer=Math.round(price*.82/1000)*1000;
+  await say('custSay',`<span class="who">${cur.name}</span>${money(price)}?! No, no, no. <b>${money(offer)}</b>. Final price.`);
+  $('panel').innerHTML=`<h3>Counter offer</h3><div class="row"><span>He offers</span><b>${money(offer)}</b></div><div class="acts"><button id="dealH" data-o="${offer}" data-k="${kind}" data-l="${lieId||''}">Deal</button><button class="dark" id="noH">No way</button></div>`;$('panel').classList.add('show');busy=false;return}
+ await decide(kind,price,isLie,lie);
+}
+async function decide(kind,price,isLie,lie){
+ const c=stock[selCar];
+ if(kind==='truth'){let p=.88+(cur.treated?.08:0);if(Math.random()>p){await reject("Thank you for the honesty... but that's too much damage for me.");return}}
+ const profit=price-c.value;cur.big=price>=150000||profit>=40000;S.cash+=price;S.total=(S.total||0)+price;S.earnedToday+=price;S.sold++;S.streak++;
+ const mult=1+(S.streak-1)*.5;addScore((price/1000+(kind==='truth'?50:0))*mult);
+ if(kind==='truth'){S.rep+=cur.special==='influencer'?20:8;S.sus=Math.max(0,S.sus-5);S.honest++}
+ if(isLie){S.sus+=8+4*c.dmg.length;S.lies++;if(Math.random()<cur.inspect)queue.splice(Math.min(2,queue.length),0,{c:cur,ret:{car:c,price,found:lie.found}})}
+ hud();sfx.ching();rain(60);popText('+'+money(price));register(S.cash-price,S.cash);
+ say('nazSay','<span class="who">Berennaz</span>'+pick(['Mmm. The sound of money. My favorite song.','Another one! Max, more iced americano!','This is why they call me the queen.','Cash register, sing for me, baby!']),2600);if(S.streak>1)setTimeout(()=>banner('Streak x'+S.streak+'! Points x'+mult.toFixed(1),1300),900);
+ await say('custSay',`<span class="who">${cur.name}</span>${pick(cur.happys)}`,0);
+ await say('think',profit>40000?'Cha-ching. <b>'+money(profit)+'</b> over the real value. Iconic.':'Sold. Another happy customer. Next!',0);
+ stock[selCar]=rollStock(CARS.find(x=>x.id===c.id));tray();
+ await wait(2600);await leave();
+}
+async function reject(t){
+ cur.patience--;S.streak=0;hud();sfx.angry();
+ await say('custSay',`<span class="who">${cur.name}</span>${t}`,0);
+ if(cur.patience<=0){await wait(1300);return walkOut("That's it, I'm going to the gallery next door.")}
+ await wait(900);await say('think',`Patience: ${'●'.repeat(cur.patience)}. Try another car or a better line.`);
+ busy=false;selCar=null;tray();
+ pickPanel('Try another car or a better line.');
+}
+async function walkOut(t){
+ S.streak=0;hud();
+ await say('custSay',`<span class="who">${cur.name}</span>${t}`,0);
+ await move($('cust'),{left:10},700);
+ if(cur.persuaded){await wait(900);S.rep-=3;hud();return leave()}
+ await say('think','Wait wait wait. <b>Don\'t let them walk out!</b> What would convince them?',0);
+ $('panel').innerHTML=`<h3>Stop them!</h3><div class="note">Pick the line that works on ${cur.name}.</div><div class="acts">
+ ${PERS.map(x=>`<button data-s="${x.id}">${x.t}</button>`).join('')}<button class="dark" data-s="go">Let them go</button></div>`;
+ $('panel').classList.add('show');busy=false;
+}
+async function persuade(id){
+ if(busy)return;busy=true;$('panel').classList.remove('show');hide('think');cur.persuaded=true;
+ if(id==='go'){S.rep-=3;hud();return leave()}
+ await standUp();
+ await say('nazSay','<span class="who">Berennaz</span>'+PERS.find(x=>x.id===id).t.replace(/"/g,''),2400);
+ const ok=id===cur.pers||Math.random()<.2;
+ if(ok){sfx.chime();addScore(60,'persuaded!');cur.patience=Math.max(1,cur.patience);if(id==='discount')cur.disc=.9;
+  await move($('cust'),{left:22},600);
+  await say('custSay',`<span class="who">${cur.name}</span>${id==='discount'?'10% off? ...Okay. I\'m listening.':id==='fomo'?'Another buyer?! No way. Show me again!':id==='perk'?'Free stuff? Say less. Let\'s talk.':'Made for someone like me? ...You know what, you\'re right.'}`,0);
+  await say('think','Got them back. Now pick the right car.',0);
+  busy=false;selCar=null;tray();
+  pickPanel("They're back! Pick a car."+(cur.disc?' (10% discount applied)':''));return}
+ sfx.angry();addScore(-30);
+ await say('custSay',`<span class="who">${cur.name}</span>Nice try. Goodbye!`,0);S.rep-=3;hud();await wait(1400);leave();
+}
+async function treat(){
+ if(cur.treated||busy)return;busy=true;cur.treated=true;cur.patience++;cur.know=Math.max(0,cur.know-.1);$('panel').classList.remove('show');
+ const a=$('assistant');await move(a,{left:12},900);
+ await say('asstSay','<span class="who">Max, assistant</span>An iced americano for our guest.',1500);
+ await move(a,{left:-20},800);
+ await say('custSay',`<span class="who">${cur.name}</span>Ooh, how kind! I feel relaxed now.`,0);
+ busy=false;if(selCar!=null)report(selCar);else pickPanel('Now pick a car for '+cur.name+'.');$('panel').classList.add('show');
+}
+async function busted(){
+ busy=true;sfx.angry();const tg=$('cust').querySelector('.tag');if(tg)tg.textContent='Detective Frank Shaw';
+ await say('custSay',`<span class="who">Detective Frank Shaw</span>*flips open a badge* <b>UNDERCOVER POLICE!</b> Detective Frank Shaw. I heard everything!`,2600,'angry');
+ S.streak=0;addScore(-150);S.sus=100;hud();
+ await say('custSay','<span class="who">Detective Frank Shaw</span>*into his radio* All units, Naz Auto. NOW!',1800,'angry');
+ hide('custSay');return chaseEscape(false);
+}
+/* busted by the detective: grab the cash, jump in the Passat, sirens everywhere */
+async function chaseEscape(fromRaid){
+ busy=true;$('panel').classList.remove('show');$('tray').classList.remove('pick');$('tray').hidden=true;hide('think','asstSay','custSay');
+ const z=$('zabita');let gs=raid.guards||[];
+ const sirenLoop=setInterval(()=>sfx.sirenEcho(2),1300);sfx.sirenEcho(2);
+ if(!fromRaid){
+  z.innerHTML=zabitaArt();z.style.transitionDuration='0ms';z.style.left='-25%';await wait(30);
+  $('cust').style.left='-25%';await move(z,{left:20},900);
+  await say('custSay','<span class="who">Officer Jake Carter</span><b>POLICE!</b> Nobody move! Berennaz, you are under arrest!',2200,'angry');
+  gs=[0,1].map(i=>{const g=document.createElement('div');g.className='spr'+(i?' flip':'');g.innerHTML='<img src="img/guard.webp" alt="Bodyguard">';g.style.cssText=`left:${i?120:-20}%;bottom:-6%;height:74%;z-index:27`;$('room').append(g);return g});
+  await wait(40);sfx.whoosh();gs.forEach((g,i)=>move(g,{left:i?78:38},800));await wait(900);
+ }
+ gs.forEach((g,i)=>move(g,{left:i?32:12},700));
+ await say('nazSay','<span class="who">Berennaz</span>Hold on, officer. <b>I need to make a call.</b>',2200);
+ sfx.ring();await wait(900);
+ await say('nazSay','<span class="who">Berennaz</span>*on the phone* Max? Bring the Vito to the door. Now.',2200);
+ await say('nazSay','<span class="who">Berennaz</span><b>Okay, I\'m waiting.</b> *sips iced americano*',2000);
+ await wait(400);
+ // --- outside, at the gallery door ---
+ hide('nazSay','custSay','asstSay');scene('ext');
+ const ex=$('ext');$('extCar').style.opacity=0;$('extFront').style.opacity=1;$('extFront').classList.remove('blink');$('doorGlow').style.opacity=1;$('extNaz').style.opacity=0;hide('extSay');
+ const v=document.createElement('div');v.className='spr on-strobe';v.style.cssText='left:150%;bottom:3%;height:30%;z-index:12';
+ v.innerHTML=`<img src="${VAN}" alt="Black Maybach Vito"><div class="strobe r" style="left:10%;top:56%"></div><div class="strobe b" style="left:24%;top:56%"></div>`;
+ ex.append(v);await wait(40);sfx.whoosh();await move(v,{left:42},1300);sfx.brake();
+ await say('extSay','<span class="who">Max, assistant</span>The Vito is here, Ms. Berennaz! The cash is in the bags!',1500);
+ const w=document.createElement('div');w.className='spr walking';w.innerHTML='<img src="img/naz-run.webp" alt="Berennaz with cash briefcases">';
+ w.style.cssText='left:51%;bottom:23%;height:17%;z-index:11;opacity:0';ex.append(w);await wait(40);
+ sfx.steps(4);move(w,{opacity:1},250);await move(w,{left:47,bottom:8,height:34},1100);await move(w,{opacity:0},200);w.remove();sfx.lock();
+ await wait(250);sfx.whoosh();sfx.brake();
+ const st=$('stage');st.classList.add('shake');
+ await move(v,{left:-80},600);st.classList.remove('shake');
+ const pz=document.createElement('div');pz.className='spr';pz.innerHTML='<img src="img/police.webp" alt="Officer Jake Carter">';
+ pz.style.cssText='left:51%;bottom:23%;height:17%;z-index:11;opacity:0';ex.append(pz);await wait(40);
+ move(pz,{opacity:1},250);await move(pz,{left:44,bottom:6,height:36},900);
+ await say('extSay','<span class="who">Officer Jake Carter</span>STOP! ...she\'s gone. A black Maybach Vito! After her!',2400,'angry');
+ await banner('Berennaz has left the building.',2200);
+ clearInterval(sirenLoop);sfx.sirenEcho(3);
+ hide('custSay','nazSay','asstSay','extSay');v.remove();pz.remove();gs.forEach(g=>g.remove());raid.guards=[];z.style.left='-25%';$('cust').style.left='-25%';
+ addScore(250);hud();
+ $('headline').textContent=(fromRaid?'':'Caught by an undercover detective, ')+'Berennaz vanishes in a black Maybach Vito! Police still searching.';
+ $('stars').innerHTML='';$('rankLine').textContent=`THE END · Final rank: ${rankOf(S.total||0)} · Final score: ${S.score.toLocaleString('en-US')} pts`;
+ $('stats').innerHTML=[['Days survived',S.day],['Total cash',money(S.cash)],['Stars',S.stars],['Score',S.score.toLocaleString('en-US')]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+ $('badges').textContent='Badge: The Great Escape';$('nextDay').hidden=true;$('shop').hidden=true;sfx.ching();
+ $('paper').classList.add('show');busy=false;cur=null;
+}
+async function angryVisit(){
+ const r=cur.ret;busy=false;sfx.angry();
+ await say('custSay',`<span class="who">${cur.name}</span>You lied to me! The inspector found out that <b>${r.found||'the car was damaged'}</b>!`,0,'angry');
+ if(cur.special==='influencer'){S.rep-=25;hud();popText('Reputation -25',true);await say('think','Oh no. She posted a video about it...',0)}
+ $('panel').innerHTML=`<h3>Angry customer</h3><div class="note">Sold for ${money(r.price)}. How do you handle it?</div><div class="acts">
+ <button class="red" data-a="deny">"I don't remember you."</button>
+ <button data-a="refund">Refund half <em>-${money(r.price/2)}</em></button>
+ <button class="dark" data-a="coffee">Offer an iced americano</button></div>`;$('panel').classList.add('show');
+}
+async function handleAngry(k){
+ if(busy)return;busy=true;$('panel').classList.remove('show');const r=cur.ret;S.returns++;
+ if(k==='deny'){await say('nazSay','<span class="who">Berennaz</span>I\'m sorry... have we met? I don\'t remember you.',2200);
+  if(Math.random()<(has('lawyer')?.8:.55)){addScore(40,'smooth');await say('custSay',`<span class="who">${cur.name}</span>Wha... I... ugh! Unbelievable!`,0);S.sus+=10;S.rep-=4}
+  else{sfx.angry();await say('custSay',`<span class="who">${cur.name}</span>That's it. I'm calling the police!`,0,'angry');S.sus+=25;S.rep-=10;addScore(-80);popText('Suspicion +25',true)}}
+ if(k==='refund'){addScore(20);S.cash-=r.price/2;S.rep+=5;S.sus=Math.max(0,S.sus-8);popText('-'+money(r.price/2),true);await say('custSay',`<span class="who">${cur.name}</span>Fine. At least you're fair... this time.`,0)}
+ if(k==='coffee'){const a=$('assistant');await move(a,{left:12},900);await say('asstSay','<span class="who">Max, assistant</span>Iced americano, sir?',1200);await move(a,{left:-20},800);
+  if(Math.random()<(has('coffee')?.7:.4)){await say('custSay',`<span class="who">${cur.name}</span>...okay, this is a really good americano. Let's forget it.`,0);S.rep+=2}
+  else{sfx.angry();await say('custSay',`<span class="who">${cur.name}</span>I don't want COFFEE, I want my MONEY!`,0,'angry');S.sus+=15;S.rep-=6;popText('Suspicion +15',true)}}
+ hud();await wait(2200);await leave();
+}
+async function leave(){hide('custSay','nazSay','think');$('panel').classList.remove('show');await Promise.all([move($('cust'),{left:-25},1100),sitDown()]);
+ if(cur&&cur.big){$('moneyBg').style.opacity=1;$('nameplate').style.opacity=0;sfx.ching();rain(70);
+  await say('nazSay','<span class="who">Berennaz</span>'+pick(['BIG SALE! Make it rain, Max!','The safe is full again. What a beautiful problem.','This is my cardio: counting money.']),2600);
+  $('moneyBg').style.opacity=0;$('nameplate').style.opacity=1;await wait(500)}cur=null;busy=false;nextVisitor()}
+
+/* ---------- raid ---------- */
+async function raid(){
+ busy=true;$('panel').classList.remove('show');hide('think');const z=$('zabita');z.innerHTML=zabitaArt();z.style.transitionDuration='0ms';z.style.left='-25%';await wait(30);
+ sfx.siren(2);await move(z,{left:20},1200);
+ await say('custSay','<span class="who">Officer Jake Carter</span><b>Police!</b> We got complaints about this gallery. Nobody move!',0,'angry');
+ // bodyguards rush in
+ const gs=[0,1].map(i=>{const g=document.createElement('div');g.className='spr'+(i?' flip':'');g.innerHTML='<img src="img/guard.webp" alt="Bodyguard">';g.style.cssText=`left:${i?120:-20}%;bottom:-6%;height:74%;z-index:27`;$('room').append(g);return g});
+ await wait(40);sfx.whoosh();gs.forEach((g,i)=>move(g,{left:i?78:38},900));await wait(1000);
+ await say('asstSay','<span class="who">Brick &amp; Stone</span>Ms. Berennaz, we are here. Your orders?',0);
+ $('panel').innerHTML=`<h3>Raid! What do you do?</h3><div class="note">${S.raids?'You already used the fleet today.':'Suspicion is maxed out.'}</div><div class="acts">
+  <button class="red" data-r="call" ${S.raids?'disabled':''}>Make a call <em>Passat fleet</em></button>
+  <button data-r="coffee">Charm them with iced americano <em>40%</em></button>
+  <button data-r="fine">Pay the fine <em>-${money(fineAmt())}</em></button>
+  <button class="red" data-r="escape">Escape in the Maybach Vito <em>ends game</em></button>
+  <button class="dark" data-r="close">Close for today</button></div>`;
+ $('panel').classList.add('show');busy=false;
+ raid.guards=gs;
+}
+function fineAmt(){return Math.max(20000,S.cash*.25)*(has('guards')?.5:1)}
+async function raidChoice(k){
+ if(k==='escape')return chaseEscape(true);
+ if(busy)return;busy=true;$('panel').classList.remove('show');hide('asstSay');const z=$('zabita'),gs=raid.guards||[];
+ const outro=async()=>{hide('custSay');move(z,{left:-25},900);gs.forEach((g,i)=>move(g,{left:i?120:-20},900));await wait(1000);gs.forEach(g=>g.remove());busy=false};
+ if(k==='call'){S.raids++;sfx.ring();
+  await say('nazSay','<span class="who">Berennaz</span>*picks up the phone* Send the boys.',2400);
+  const f=$('fleet');f.innerHTML=[0,1,2,3,4].map(i=>`<div class="spr flip on-strobe" style="left:${140+i*28}%;bottom:${2+i%2*4}%;height:${22+i%2*3}%;z-index:${30+i}"><img src="img/passat.webp" alt=""><div class="plate">34 NAZ 05${i}</div><div class="strobe r" style="left:83%;top:52%"></div><div class="strobe b" style="left:95%;top:52%"></div></div>`).join('');
+  sfx.siren(4);await wait(50);f.querySelectorAll('.spr').forEach((c,i)=>move(c,{left:18+i*17},1800));
+  await wait(2000);await banner('The Passat fleet has arrived.',1400);
+  await say('asstSay','<span class="who">Brick &amp; Stone</span>Officers, this way please. Your ride is waiting.',1800);
+  await say('custSay','<span class="who">Officer Jake Carter</span>...on second thought, everything looks perfectly fine here. Good evening!',2000);
+  hide('custSay');move(z,{left:-25},900);gs.forEach((g,i)=>move(g,{left:i?120:-20},900));
+  f.querySelectorAll('.spr').forEach((c,i)=>move(c,{left:-40-i*10},1600));sfx.whoosh();await wait(1300);
+  await say('nazSay','<span class="who">Berennaz</span><b>Handled.</b> *sips iced americano*',2200);
+  gs.forEach(g=>g.remove());f.innerHTML='';S.sus=35;hud();busy=false;return nextVisitor()}
+ if(k==='coffee'){const a=$('assistant');await move(a,{left:10},900);await say('asstSay','<span class="who">Max, assistant</span>Iced americano, officer?',1300);await move(a,{left:-20},800);
+  if(Math.random()<(has('coffee')?.6:.4)){await say('custSay','<span class="who">Officer Jake Carter</span>...mmm. Okay. Just a warning this time.',2000);S.sus=60;hud();await outro();return nextVisitor()}
+  sfx.angry();await say('custSay','<span class="who">Officer Jake Carter</span>Is this a bribe?! Gallery closed for today!',2200,'angry');await outro();return endDay(false,true)}
+ if(k==='fine'){const f=fineAmt();S.cash-=f;S.sus=40;S.rep-=5;hud();popText('-'+money(f),true);sfx.sad();
+  await say('custSay','<span class="who">Officer Jake Carter</span>Fine paid. Behave yourselves.',2000);await outro();return nextVisitor()}
+ await say('nazSay','<span class="who">Berennaz</span>Fine. We close early today.',2000);await outro();return endDay(false,true);
+}
+
+/* ---------- end of day ---------- */
+function shop(){
+ $('shop').innerHTML=UPS.map(u=>`<button data-u="${u.id}" class="${has(u.id)?'own':''}" ${has(u.id)||S.cash<u.cost?'disabled':''}><b>${u.name}</b>${has(u.id)?'Owned':money(u.cost)+' · '+u.d}</button>`).join('');
+ $('shop').hidden=!!$('nextDay').hidden;
+}
+$('shop').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b||b.disabled)return;const u=UPS.find(x=>x.id===b.dataset.u);S.cash-=u.cost;S.up[u.id]=1;sfx.ching();hud();shop();
+ $('stats').children[1].querySelector('b').textContent=money(S.cash)});
+
+/* ---------- escape ending ---------- */
+async function escape(){
+ busy=true;$('panel').classList.remove('show');hide('asstSay','think');const z=$('zabita'),gs=raid.guards||[];
+ sfx.ring();await say('nazSay','<span class="who">Berennaz</span>*on the phone* Max? Bring the Vito. Now. Boys, hold them.',2200);
+ gs.forEach((g,i)=>move(g,{left:i?32:12},600));
+ const v=document.createElement('div');v.className='spr on-strobe';v.style.cssText='left:140%;bottom:0;height:42%;z-index:35';
+ v.innerHTML=`<img src="${VAN}" alt="Black Maybach Vito">${VAN.includes('passat')?'<div class="plate">34 NAZ 052</div>':''}<div class="strobe r" style="left:10%;top:56%"></div><div class="strobe b" style="left:24%;top:56%"></div>`;
+ $('room').append(v);await wait(40);sfx.siren(3);await move(v,{left:52},1400);sfx.brake();
+ await say('asstSay','<span class="who">Driver</span>Ms. Berennaz, the Vito is ready!',1300);
+ $('seatedBg').style.opacity=0;$('nameplate').style.opacity=0;
+ const w=document.createElement('div');w.className='spr walking';w.innerHTML='<img src="img/naz-run.webp" alt="Berennaz with cash briefcases">';w.style.cssText='left:50%;bottom:24%;height:40%;z-index:34';$('room').append(w);
+ await wait(40);await move(w,{bottom:4,height:62,left:56},1100);await move(w,{opacity:0},250);w.remove();sfx.lock();sfx.whoosh();
+ await wait(400);await move(v,{left:-60},1300);
+ await say('custSay','<span class="who">Officer Jake Carter</span>Wait... where did she go?!',0,'angry');
+ await banner('Berennaz has left the building.',2200);
+ hide('custSay');v.remove();gs.forEach(g=>g.remove());z.style.left='-25%';
+ addScore(250);hud();
+ $('headline').textContent='Berennaz vanishes in a black Maybach Vito! Police still searching.';
+ $('stars').innerHTML='';$('rankLine').textContent=`THE END · Final rank: ${rankOf(S.total||0)} · Final score: ${S.score.toLocaleString('en-US')} pts`;
+ $('stats').innerHTML=[['Days survived',S.day],['Total cash',money(S.cash)],['Stars',S.stars],['Score',S.score.toLocaleString('en-US')]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+ $('badges').textContent='Badge: The Great Escape';$('nextDay').hidden=true;$('shop').hidden=true;sfx.ching();
+ $('paper').classList.add('show');busy=false;
+}
+
+function endDay(noRep,closed){
+ $('panel').classList.remove('show');hide('custSay','think','nazSay');
+ const h=noRep?'Nobody trusts Naz Auto anymore!':closed?'Naz Auto closed early after police visit!':S.earnedToday>700000?'Record sales at Naz Auto!':S.lies>S.honest?'Naz Auto booming... but at what cost?':'Berennaz: the queen of honest deals!';
+ $('headline').textContent=h;
+ $('stats').innerHTML=[['Earned today',money(S.earnedToday)],['Total cash',money(S.cash)],['Reputation',Math.round(S.rep)],['Suspicion',Math.round(Math.min(100,S.sus))]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+ const bd=[];if(S.honest>=3)bd.push('Honest Naz');if(S.lies>=3)bd.push('Queen of Deals');if(S.sold>=5)bd.push('Sales Machine');if(S.raids)bd.push('Passat Fleet Commander');if(S.returns>=2)bd.push('"I don\'t remember you"');
+ $('badges').textContent=bd.length?'Badges: '+bd.join(' · '):'';
+ const st=S.earnedToday>=goal()*1.5&&!closed&&S.rep>=50?3:S.earnedToday>=goal()*1.2?2:S.earnedToday>=goal()?1:0;S.stars+=st;if(st)addScore(st*100);
+ $('stars').innerHTML='★'.repeat(st)+'<i>'+'★'.repeat(3-st)+'</i>';
+ $('rankLine').textContent=`Goal ${money(goal())} · ${st?'Goal reached!':'Goal missed'} · Rank: ${rankOf(S.total||0)} · ${S.score.toLocaleString('en-US')} pts`;
+ $('nextDay').hidden=!!noRep;shop();
+ if(noRep||closed)sfx.sad();else sfx.ching();
+ $('paper').classList.add('show');
+}
+$('nextDay').onclick=()=>{$('paper').classList.remove('show');S.day++;S.streak=0;S.sus=Math.max(0,S.sus-20);S.sold=0;S.lies=0;S.honest=0;S.returns=0;startDay()};
+$('restart').onclick=()=>{$('paper').classList.remove('show');scene('room');$('roomNaz').style.opacity=0;standing=false;S=fresh();startDay()};
+
+/* ---------- events ---------- */
+$('start').onclick=()=>{ac()?.resume?.();S=fresh();intro()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent='Sound: '+(muted?'off':'on')};
+$('tray').addEventListener('click',e=>{const c=e.target.closest('.car');if(c){sfx.click();report(+c.dataset.i)}});
+$('tray').addEventListener('keydown',e=>{const c=e.target.closest('.car');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();report(+c.dataset.i)}});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sfx.click();
+ if(b.dataset.c!=null){report(+b.dataset.c);return}
+ if(b.dataset.p)pitch(b.dataset.p);else if(b.dataset.l&&!b.id)pitch('lie',b.dataset.l);else if(b.dataset.m==='lies')lieMenu();else if(b.dataset.m==='back')report(selCar);else if(b.dataset.m==='cars'){if(!busy){selCar=null;pickPanel('Which car will you show?')}}else if(b.dataset.s)persuade(b.dataset.s);else if(b.dataset.a)handleAngry(b.dataset.a);else if(b.dataset.r)raidChoice(b.dataset.r);
+ else if(b.id==='treat')treat();else if(b.id==='bye'){if(!busy){busy=true;leave()}}
+ else if(b.id==='dealH'){$('panel').classList.remove('show');busy=true;const c=stock[selCar];const lie=LIES.find(l=>l.id===b.dataset.l);decide(b.dataset.k,+b.dataset.o,b.dataset.k==='lie'&&(c.dmg.length>0||!['paint','hide'].includes(lie.id)),lie)}
+ else if(b.id==='noH'){$('panel').classList.remove('show');busy=true;reject("Then no deal, my friend.")}});
+
+window.nazDebug={get S(){return S},get cur(){return cur},get stock(){return stock},play(ids){ac()?.resume?.();S=fresh();scene('room');busy=false;startDay();queue=ids.map(id=>({c:CUST.find(c=>c.id===id)}))},setRet(i,r){queue[i].ret=r},setSus(v){S.sus=v;hud()},endDay:()=>endDay(),cash(v){S.cash=v;S.total=v;S.earnedToday=v;hud()}};
+}
+</script>
+</body>
+</html>
